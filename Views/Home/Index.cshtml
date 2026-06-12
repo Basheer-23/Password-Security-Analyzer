@@ -1,0 +1,181 @@
+﻿@{
+    Layout = null;
+}
+
+<style>
+    body {
+        font-family: Arial;
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 20px;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 20px;
+        margin: 15px 0;
+        border-radius: 10px;
+    }
+
+    input[type="password"] {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        border: none;
+        margin-top: 8px;
+    }
+
+    button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .btn-success {
+        background: #22c55e;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #2563eb;
+    }
+
+    .btn-success:hover {
+        background: #16a34a;
+    }
+
+    .result {
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .info {
+        background: #334155;
+    }
+
+    .success {
+        color: #22c55e;
+    }
+
+    .danger {
+        color: #ef4444;
+    }
+
+    .warning {
+        color: #facc15;
+    }
+
+    code {
+        background: #0f172a;
+        padding: 5px;
+        border-radius: 5px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 12px 25px;
+        background: #22C55E;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+        .btn:hover {
+            background: #16A34A;
+        }
+</style>
+
+<h2>🔐 Password Security Analyzer</h2>
+
+<!-- CHECK -->
+<div class="card">
+    <form method="post" asp-action="Check">
+        <label>Enter Password:</label>
+        <input type="password" name="password" />
+        <button class="btn-primary">Check Password</button>
+    </form>
+</div>
+
+<!-- GENERATE -->
+<div class="card">
+    <form method="post" asp-action="GeneratePassword">
+        <button class="btn-success">Generate Password 🔥</button>
+    </form>
+</div>
+
+<!-- RESULT -->
+@if (ViewBag.Strength != null)
+{
+    <div class="card info">
+        <h3>🔐 Analysis Result</h3>
+
+        <p>
+            <b>Strength:</b>
+            <span class="@(ViewBag.Strength.Contains("Strong") ? "success" :
+                                                             ViewBag.Strength.Contains("Medium") ? "warning" :
+                                                             "danger")">
+                @ViewBag.Strength
+            </span>
+        </p>
+
+        <p>
+            <b>Breach:</b>
+            @if (ViewBag.Breached == true)
+            {
+                <span class="danger">❌ Hacked / Found in leaks</span>
+            }
+            else
+            {
+                <span class="success">✅ Safe</span>
+            }
+        </p>
+    </div>
+}
+
+<!-- GENERATED -->
+@if (ViewBag.GeneratedPassword != null)
+{
+    <div class="card info">
+        <h3>🔥 Generated Password</h3>
+
+        <p><b>Password:</b> <code>@ViewBag.GeneratedPassword</code></p>
+
+        <p><b>Strength:</b> @ViewBag.GeneratedStrength</p>
+
+        <p>
+            <b>Breach:</b>
+            @if (ViewBag.GeneratedBreached == true)
+            {
+                <span class="danger">❌ Not safe</span>
+            }
+            else
+            {
+                <span class="success">✅ Safe</span>
+            }
+        </p>
+    </div>
+}
+<a asp-controller="Home"
+   asp-action="Records"
+   class="btn">
+    Show DB
+</a>
+<a asp-controller="Home"
+   asp-action="Welcome"
+   class="btn">
+   Home
+</a>

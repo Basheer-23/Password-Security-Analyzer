@@ -1,0 +1,203 @@
+﻿@model List<Pass>
+
+@{
+    Layout = null;
+
+    var total = Model.Count;
+    var breached = Model.Count(x => x.IsBreached);
+    var safe = Model.Count(x => !x.IsBreached);
+
+    var strong = Model.Count(x => x.Strength.Contains("Strong"));
+    var medium = Model.Count(x => x.Strength.Contains("Medium"));
+    var weak = Model.Count(x => x.Strength.Contains("Weak"));
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Password Records</title>
+
+    <style>
+            body {
+                font-family: Arial;
+                background: #0f172a;
+                color: white;
+                margin: 0;
+                padding: 30px;
+            }
+
+            .container {
+                max-width: 1200px;
+                margin: auto;
+            }
+
+            h2 {
+                text-align: center;
+                margin-bottom: 25px;
+            }
+
+            .stats {
+                text-align: center;
+                margin-bottom: 25px;
+            }
+
+            .badge {
+                padding: 8px 12px;
+                border-radius: 8px;
+                margin: 4px;
+                display: inline-block;
+                font-size: 14px;
+            }
+
+            .green {
+                background: #22c55e;
+            }
+
+            .yellow {
+                background: #facc15;
+                color: black;
+            }
+
+            .red {
+                background: #ef4444;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            th {
+                background: #1e293b;
+                padding: 12px;
+            }
+
+            td {
+                background: #334155;
+                padding: 12px;
+                text-align: center;
+                border: 1px solid #475569;
+            }
+
+            tr:hover td {
+                background: #475569;
+            }
+
+            .delete-btn {
+                background: #ef4444;
+                color: white;
+                border: none;
+                padding: 8px 14px;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+
+                .delete-btn:hover {
+                    background: #dc2626;
+                }
+
+            .back-btn {
+                display: inline-block;
+                margin-top: 20px;
+                padding: 10px 20px;
+                background: #22c55e;
+                color: white;
+                text-decoration: none;
+                border-radius: 8px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h2>📊 Password Records</h2>
+
+        <div class="stats">
+            <span class="badge">Total: @total</span>
+            <span class="badge red">Breached: @breached</span>
+            <span class="badge green">Safe: @safe</span>
+            <span class="badge green">Strong: @strong</span>
+            <span class="badge yellow">Medium: @medium</span>
+            <span class="badge red">Weak: @weak</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Password Hash</th>
+                    <th>Strength</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+
+                        <td style="font-size:12px;">
+                            @item.PasswordHash
+                        </td>
+
+                        <td>
+                            @if (item.Strength.Contains("Strong"))
+                            {
+                                <span class="badge green">@item.Strength</span>
+                            }
+                            else if (item.Strength.Contains("Medium"))
+                            {
+                                <span class="badge yellow">@item.Strength</span>
+                            }
+                            else
+                            {
+                                <span class="badge red">@item.Strength</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.IsBreached)
+                            {
+                                <span class="badge red">Breached</span>
+                            }
+                            else
+                            {
+                                <span class="badge green">Safe</span>
+                            }
+                        </td>
+
+                        <td>
+                            <form asp-controller="Home"
+                                  asp-action="Delete"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@item.Id" />
+
+                                <button type="submit"
+                                        class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="back-btn">
+            Back
+        </a>
+
+    </div>
+
+</body>
+</html>
